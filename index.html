@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sayamazsın</title>
+<meta name="claude:search" content="Sayamazsın, iki kişilik Türkçe futbol quiz oyunu. Oyuncular kaç futbolcu ya da takım sayabileceklerine dair açık artırma yapar, biri sayar, arkadaş grubu cevapları oylar.">
+<style>
+:root{--bg:#f2f5ef;--card:#fff;--ink:#13231a;--mut:#5d6f63;--line:#d5ded3;--a:#0b7a43;--on:#fff;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1611;--card:#16231b;--ink:#eaf3ec;--mut:#9bb0a2;--line:#2b3d31;--a:#4ccd85;--on:#06150c;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:520px;margin:auto}
+h1{margin:0 0 12px;font-size:28px}
+h2{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.score{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.q{font-size:21px;font-weight:700}
+.big{font-size:44px;font-weight:800;text-align:center;color:var(--a)}
+input,select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0}
+button{font:inherit;font-weight:700;padding:11px 14px;border-radius:10px;border:1px solid var(--a);background:var(--a);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--a)}
+button.no{border-color:var(--bad);background:transparent;color:var(--bad)}
+button.sel{background:var(--a);color:var(--on)}
+button.no.sel{background:var(--bad);color:var(--card)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row>*{flex:1}
+.item{display:flex;gap:8px;align-items:center;margin:6px 0}
+.item span{flex:1;overflow-wrap:anywhere}
+.item button{padding:6px 10px}
+.mut{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Sayamazsın</h1>
+<div id="app"></div>
+</main>
+<script>
+const KEY='sayamazsin-v1';
+const BASE=['Prime Ronaldinho’dan (2005/06) daha iyi kaç futbolcu sayabilirsin?','Prime Messi’den (2011/12) daha iyi kaç futbolcu sayabilirsin?','Prime Cristiano Ronaldo’dan (2013/14) daha iyi kaç futbolcu sayabilirsin?','2003/04 Arsenal’den daha iyi kaç takım sayabilirsin?','2008/09 Barcelona’dan daha iyi kaç takım sayabilirsin?','1999/00 Galatasaray’dan daha iyi kaç takım sayabilirsin?','2012/13 Bayern Münih’ten daha iyi kaç takım sayabilirsin?','Prime Thierry Henry’den (2003/04) daha iyi kaç futbolcu sayabilirsin?','Prime Kaká’dan (2006/07) daha iyi kaç futbolcu sayabilirsin?','Prime Zidane’dan (1999/00) daha iyi kaç futbolcu sayabilirsin?','Prime Ronaldo Nazário’dan (1996/97) daha iyi kaç futbolcu sayabilirsin?','Prime Neymar’dan (2014/15) daha iyi kaç futbolcu sayabilirsin?','Prime Iniesta’dan (2009/10) daha iyi kaç futbolcu sayabilirsin?','Prime Xavi’den (2008/09) daha iyi kaç futbolcu sayabilirsin?','Prime Modrić’ten (2017/18) daha iyi kaç futbolcu sayabilirsin?','Prime De Bruyne’den (2019/20) daha iyi kaç futbolcu sayabilirsin?','Prime Lewandowski’den (2019/20) daha iyi kaç futbolcu sayabilirsin?','Prime Suárez’den (2015/16) daha iyi kaç futbolcu sayabilirsin?','Prime Ibrahimović’ten (2015/16) daha iyi kaç futbolcu sayabilirsin?','Prime Drogba’dan (2009/10) daha iyi kaç futbolcu sayabilirsin?','Prime Salah’tan (2017/18) daha iyi kaç futbolcu sayabilirsin?','Prime Hazard’dan (2018/19) daha iyi kaç futbolcu sayabilirsin?','Prime Van Dijk’tan (2018/19) daha iyi kaç futbolcu sayabilirsin?','Prime Neuer’den (2013/14) daha iyi kaç futbolcu sayabilirsin?','Prime Buffon’dan (2002/03) daha iyi kaç futbolcu sayabilirsin?','Prime Mbappé’den (2021/22) daha iyi kaç futbolcu sayabilirsin?','Prime Haaland’dan (2022/23) daha iyi kaç futbolcu sayabilirsin?','Prime Alex de Souza’dan (2010/11) daha iyi kaç futbolcu sayabilirsin?','Prime Hagi’den (1999/00) daha iyi kaç futbolcu sayabilirsin?','2004/05 Chelsea’den daha iyi kaç takım sayabilirsin?','2006/07 Milan’dan daha iyi kaç takım sayabilirsin?','2007/08 Manchester United’dan daha iyi kaç takım sayabilirsin?','2009/10 Inter’den daha iyi kaç takım sayabilirsin?','2012/13 Borussia Dortmund’dan daha iyi kaç takım sayabilirsin?','2013/14 Atlético Madrid’den daha iyi kaç takım sayabilirsin?','2014/15 Barcelona’dan daha iyi kaç takım sayabilirsin?','2015/16 Leicester City’den daha iyi kaç takım sayabilirsin?','2016/17 Real Madrid’den daha iyi kaç takım sayabilirsin?','2016/17 Monaco’dan daha iyi kaç takım sayabilirsin?','2018/19 Ajax’tan daha iyi kaç takım sayabilirsin?','2019/20 Liverpool’dan daha iyi kaç takım sayabilirsin?','2022/23 Manchester City’den daha iyi kaç takım sayabilirsin?','2007/08 Fenerbahçe’den daha iyi kaç takım sayabilirsin?','2016/17 Beşiktaş’tan daha iyi kaç takım sayabilirsin?','2021/22 Trabzonspor’dan daha iyi kaç takım sayabilirsin?'];
+const fresh=()=>({phase:'setup',names:['Oyuncu 1','Oyuncu 2'],score:[0,0],custom:[],q:BASE[0],starter:0,turn:0,bid:0,bidder:0,list:[],votes:[],winner:0});
+let S=fresh();
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const app=document.getElementById('app');
+function el(tag,props,...kids){const e=document.createElement(tag);Object.assign(e,props||{});e.append(...kids.filter(k=>k!=null&&k!==false));return e}
+const btn=(t,fn,cls,off)=>el('button',{type:'button',textContent:t,onclick:fn,className:cls||'',disabled:!!off});
+const card=(...k)=>el('div',{className:'card'},...k);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function go(p){S.phase=p;render()}
+function pickQ(){const all=BASE.concat(S.custom).filter(q=>q!==S.q);S.q=all[Math.floor(Math.random()*all.length)]}
+function newRound(){S.starter=1-S.starter;S.turn=S.starter;S.bid=0;S.list=[];S.votes=[];pickQ();go('question')}
+function win(p){S.winner=p;S.score[p]++;go('result')}
+function render(){
+save();app.replaceChildren();
+const n=S.names;
+if(S.phase!=='setup')app.append(card(el('div',{className:'score'},el('span',{textContent:n[0]+': '+S.score[0]}),el('span',{textContent:n[1]+': '+S.score[1]}))));
+if(S.phase==='setup'){
+const a=el('input',{value:n[0],maxLength:20,oninput:()=>{S.names[0]=a.value;save()}});
+const b=el('input',{value:n[1],maxLength:20,oninput:()=>{S.names[1]=b.value;save()}});
+app.append(card(el('h2',{textContent:'Kimler oynuyor?'}),a,b,el('div',{className:'row'},btn('Başla',()=>{S.names=[a.value.trim()||'Oyuncu 1',b.value.trim()||'Oyuncu 2'];S.turn=S.starter;go('question')}))),
+card(el('h2',{textContent:'Nasıl oynanır?'}),el('p',{textContent:'Sırayla sayı artırın. Rakibine inanmıyorsan “Sayamazsın” de. O da iddia ettiği kadar isim sayar. Grup her ismi oylar: hepsi kabul edilirse puan sayanın, biri bile reddedilirse rakibin.'})));
+}
+if(S.phase==='question'){
+const own=el('input',{placeholder:'Kendi sorunu yaz',maxLength:160});
+app.append(card(el('div',{className:'q',textContent:S.q}),el('div',{className:'row'},btn('Açık artırmaya geç',()=>go('bid')),btn('Başka soru',()=>{pickQ();render()},'alt'))),
+card(own,el('div',{className:'row'},btn('Soruyu ekle ve seç',()=>{const v=own.value.trim();if(!v)return;S.custom.push(v);S.q=v;render()},'alt'))));
+}
+if(S.phase==='bid'){
+const num=el('input',{type:'number',inputMode:'numeric',min:S.bid+1,max:100,value:S.bid+1});
+app.append(card(el('div',{className:'q',textContent:S.q})),card(
+el('div',{className:'mut',textContent:S.bid?'Son iddia: '+n[S.bidder]:'Henüz iddia yok'}),el('div',{className:'big',textContent:S.bid}),
+el('h2',{textContent:'Sıra: '+n[S.turn]}),num,
+el('div',{className:'row'},btn('Sayarım',()=>{const v=Math.floor(+num.value);if(v<=S.bid||v>100){num.value=S.bid+1;return}S.bid=v;S.bidder=S.turn;S.turn=1-S.turn;render()}),
+btn('Sayamazsın!',()=>go('count'),'no',!S.bid))));
+}
+if(S.phase==='count'){
+const inp=el('input',{placeholder:'İsim yaz, Enter’a bas',maxLength:60,autocomplete:'off'});
+const msg=el('div',{className:'mut'});
+const full=S.list.length>=S.bid;
+const add=()=>{const v=inp.value.trim();if(!v)return;if(S.list.some(x=>x.toLocaleLowerCase('tr')===v.toLocaleLowerCase('tr'))){msg.textContent='Bunu zaten saydın.';return}S.list.push(v);render()};
+inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)add()};
+app.append(card(el('div',{className:'q',textContent:S.q})),card(
+el('h2',{textContent:n[S.bidder]+' sayıyor: '+S.list.length+' / '+S.bid}),
+...S.list.map((x,i)=>el('div',{className:'item'},el('span',{textContent:(i+1)+'. '+x}),btn('Sil',()=>{S.list.splice(i,1);render()},'alt'))),
+!full&&inp,msg,
+el('div',{className:'row'},full?btn('Gruba sun',()=>{S.votes=S.list.map(()=>null);go('vote')}):btn('Ekle',add),btn('Sayamadım',()=>win(1-S.bidder),'no'))));
+if(!full)inp.focus();
+}
+if(S.phase==='vote'){
+const all=S.votes.every(v=>v!==null);
+app.append(card(el('div',{className:'q',textContent:S.q})),card(
+el('h2',{textContent:'Grup oylaması'}),el('p',{className:'mut',textContent:n[S.bidder]+' her ismi savunsun. Herkes ikna olduysa ✓, olmadıysa ✗.'}),
+...S.list.map((x,i)=>el('div',{className:'item'},el('span',{textContent:x}),btn('✓',()=>{S.votes[i]=true;render()},S.votes[i]===true?'sel':'alt'),btn('✗',()=>{S.votes[i]=false;render()},S.votes[i]===false?'no sel':'no'))),
+el('div',{className:'row'},btn('Sonucu göster',()=>win(S.votes.every(Boolean)?S.bidder:1-S.bidder),'',!all))));
+}
+if(S.phase==='result')app.append(card(el('h2',{textContent:'Puan '+n[S.winner]+' oyuncusuna!'}),el('div',{className:'row'},btn('Sonraki tur',newRound))));
+if(S.phase!=='setup')app.append(el('div',{className:'row'},btn('Maçı sıfırla',()=>{const c=S.custom,m=S.names;S=fresh();S.custom=c;S.names=m;render()},'alt')));
+}
+render();
+</script>
+</body>
+</html>
